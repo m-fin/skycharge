@@ -28,7 +28,7 @@ actually changes. A mock-context test confirmed it: 600 identical frames created
 | `setCabin(on)` | Muffles the engine (650 Hz low-pass, −8 dB) and **crossfades the music**: cabin loop when on, flight loop when off, with a time constant of about 0.7 s (roughly 2 s to settle). On a *change* it plays `chillOn` / `chillOff` automatically. |
 | `setLift(climb)` | Glider vario. `climb` is a signed climb rate of about −1..1 (values outside are clamped; `true`/`false` are also accepted as 0.5 / 0). Above +0.08 it plays soft rising chirps: about 1.5 per second at a gentle climb, up to about 6 per second at +1, with pitch about 520 Hz → 1 kHz. Between −0.15 and +0.08 it's silent. Below −0.15 it plays a very soft low hum (150 → 120 Hz) that gets slightly louder as you sink faster. It's kept quiet on purpose, and it goes silent while paused. Chirps are scheduled on one persistent oscillator, so there are no new nodes per frame (a 10 s climb test created 0 nodes). |
 | `setVario(on)` | Turns the vario on or off at runtime. The default is `opts.vario` (on unless `vario: false`). |
-| `setOnWater(on)` | Seaplane on the water: gentle lapping, plus hull hiss that rises with `setSpeed`. It has its own bus, so it doesn't conflict with `setCharging`. Charging at the water dock works the same as on land (hum, arpeggio, one ding when full), and a mock test confirmed this. Call it every frame with the "floating" flag. |
+| `setOnWater(on)` | Seaplane while floating: gentle lapping, plus hull hiss that rises with `setSpeed`. It has its own bus, so it doesn't conflict with `setCharging`. Charging while that flag is on uses the same hum, arpeggio and one ding when full, and a mock test confirmed this. Call it every frame with the floating flag. The current game has no water mesh and no land: the sky floor sets this flag while the seaplane is settled on it. |
 | `setPaused(on)` | Silences the engine and charging, and ducks the music to 40%. |
 
 **Event cues.** Call these once, on the event: `coin()`, `missionComplete()`, `crash()`, `lowBattery()`. The automatic cues can also be called directly:
@@ -60,13 +60,13 @@ if (audio) {
   audio.setCharging(v.charging, v.battery / 100);
   audio.setCabin(G.chill);
   audio.setLift(G.vehicle === 'glider' ? climbMeter : 0);   // the same signed −1..1 value the climb/sink meter shows
-  audio.setOnWater(G.vehicle === 'seaplane' && v.onWater);   // field names are guesses: glider/seaplane aren't in src/ yet
+  audio.setOnWater(G.vehicle === 'seaplane' && v.onWater);   // true while the seaplane is settled on the sky floor
   audio.setPaused(G.paused || G.panel);
   const low = v.battery < 20 && v.battery > 0; if (low && !wasLow) audio.lowBattery(); wasLow = low;
 }
 ```
 - **Crash:** in `simTick`, where `ev.startsWith('crash')`, call `audio?.crash()`.
-- **Coins / missions (not built yet):** call `audio.coin()` on pickup and `audio.missionComplete()` on job completion.
+- **Coins / missions:** `src/main.mjs` calls `audio.coin()` on pickup and `audio.missionComplete()` when a job is finished.
 - **Vehicle switch (X) and chill (Y):** nothing extra is needed. `setVehicle` and `setCabin` play the cues on the state change, so they also fire when
   chill turns off because a stick moved, or when a respawn resets chill. Don't also call `vehicleSwitch()` / `chillOn()` manually (or set `autoCues: false`).
 - **Note:** `respawn()` calls `setChill(false, true)`, so leaving chill through a crash or respawn also plays `chillOff`. If that feels wrong, track it and

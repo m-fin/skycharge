@@ -1,5 +1,7 @@
 # SKYCHARGE 1.0.9: Walk Feel, Cockpit View and Transitions (feel spec)
 Owner: SKYCHARGE Flow. Future code owner file: `src/walk.mjs` (Flow, after the 1.0.7 hand-off). Design: ON_FOOT_DESIGN.md (Director). Looks: HOUSE_STYLE.md and STYLE_GUIDE.md "First-Person Cockpits & HUD" (Look). Plot, cow field, life near ground vehicles: LIFE_DESIGN.md 8, 8a, 8b (World).
+
+> **Not current behavior.** Walking on terrain, stepping onto a dock or a float, and landing on solid ground all assume the old island. The current world is open sky with a soft sky floor and no water mesh. The numbers below are the feel spec for that unbuilt mode.
 Targets: Xbox One EdgeHTML, WebGL1, three.js r162 API only, no inline scripts, about 18-22 fps (so 45-55 ms frames are normal, and a hitch means a frame clearly longer than its neighbours).
 Prototype that these numbers were tuned in: `/workspace/skycharge-flow/walk-proto/` (outside src/; measurements at the end).
 

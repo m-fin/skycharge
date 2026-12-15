@@ -1,9 +1,13 @@
 # src/life — world life for SKYCHARGE
 
-Procedural, low-poly and cozy: herds, villages, farms, people, boats, whales and gentle AI traffic. It adds no assets and
-uses no brand names. Nothing outside `src/life/` was changed. Only three.js APIs present in **r162** are used
+> **Not spawned in the current game.** The world is open sky (`world.openSky` in `src/world.mjs`). `init` in `index.mjs` sees that flag and returns without adding herds, villages, boats or roads. There is no land for them to stand on. The modules below are the old island life. They stay in the tree, and they do not appear when you play.
+
+Procedural, low-poly and cozy: herds, villages, farms, people, boats, whales and gentle AI traffic, written for the island that was removed on Nov 27 2026. It adds no assets and
+uses no brand names. Only three.js APIs present in **r162** are used
 (InstancedMesh, BufferGeometry, MeshLambertMaterial + onBeforeCompile, Points, LineSegments), so it runs on the Xbox
 r162 / WebGL1 build. That build was tested headless with `--disable-webgl2`.
+
+`src/main.mjs` already calls `life.init` and `life.update`. With open sky, `update` is a no-op (`S.on` stays false) and `stats()` reports `openSky: true` with empty counts.
 
 ## Modules (each exports `init(scene, terrainQuery[, opts])` and `update(dt, playerPos)`)
 | file | what | draw calls (max visible) |
@@ -22,9 +26,11 @@ r162 / WebGL1 build. That build was tested headless with `--disable-webgl2`.
 ## terrainQuery contract
 `makeTerrainQuery(world)` uses `world.heightAt`, `world.stations`, `world.dock`, `world.landmarks`, `world.thermals`,
 `world.launch` and `world.treeHit`. Only `heightAt` is required. A hand-rolled object works too. The full field list is
-in the header of `terrain-query.mjs`. Clearances: runway/pad/dock 120 m, Summit Launch 200 m, thermal cores 150 m.
+in the header of `terrain-query.mjs`. The clearances (runway/pad/dock 120 m, Summit Launch 200 m, thermal cores 150 m) are the old island rules. In the current world `heightAt` is the sky floor, `treeHit` returns null, and `openSky` is true, so `init` never places those pockets.
 
-## Wiring into src/main.mjs (5 edits)
+## Wiring into src/main.mjs (already done)
+
+These calls are already in `src/main.mjs`. They do not put life on screen while `openSky` is set. The steps are the hook shape, not a list of edits still to make.
 1. Imports (top of file):
    ```js
    import * as life from './life/index.mjs';

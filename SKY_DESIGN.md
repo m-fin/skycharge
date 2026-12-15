@@ -1,13 +1,15 @@
 # SKYCHARGE: Epic (but cozy) Sky Design (build 1.0.8.3)
 Owner: SKYCHARGE Look. Cost limits: SKYCHARGE Flow. Follows STYLE_GUIDE.md. It's always daytime and procedural only, using WebGL1 and three.js r162. It has no full-screen post passes unless Flow measures them first.
 
+> **Sea horizon is not the current world.** Since Nov 27 2026 the playable world is open sky: no sea, no land and no terrain. The pale band "where the sea meets the sky" was a problem on the old island. The layer list is the epic-sky design. It is not a claim that every layer is in the current build.
+
 ## Goal
 A big, bright storybook sky: deep blue overhead, warm haze at the horizon, towering lit clouds and soft sun shafts. It should feel epic but stay gentle and cozy, never stormy or dark.
 
 ## Layers, ranked from cheapest and biggest impact down
 | # | Layer | How | Extra draw calls | Notes |
 |---|---|---|---|---|
-| 1 | Deeper gradient plus horizon haze | Sky-dome vertex colours: zenith #2560B8, mid #86B6E4, horizon #CFE2F2. The horizon colour equals the fog colour exactly | 0 | This also fixes the pale band where the sea meets the sky (drift #1) |
+| 1 | Deeper gradient plus horizon haze | Sky-dome vertex colours: zenith #2560B8, mid #86B6E4, horizon #CFE2F2. The horizon colour equals the fog colour exactly | 0 | Meant to fix the pale horizon band. On the old island that band sat where the sea met the sky |
 | 2 | Sun glow | A warm halo toward the sun, baked into the dome colours (#FFF4DC fading to sky), plus one soft additive sun sprite | 1 | No bloom pass. The sprite fades near the horizon |
 | 3 | Towering cumulus | Instanced billboard puffs in a few tall stacks. Vertex gradient from a white #FFFFFF top to a #C3CCD6 base, with the sun-facing edge lifted toward #FFF8EC (a fake lit rim) | 1-2 | Keep about 6-10 big stacks in view and cull by distance. The tops catch the light and the bases go soft grey |
 | 4 | Distant cloud banks | One low ring band at the horizon using a shared canvas-generated alpha texture, tinted to the haze colour | 1 | Makes the world feel huge at no geometry cost |

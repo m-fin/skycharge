@@ -6,6 +6,8 @@ The Xbox ships on two paths. Test both, separately, for every build:
 
 QA is read-only on src/, out/ and the package folder. QA never runs `pack-legacy.sh` or `sync-game-src.py`, never installs, never uploads. Helpers: `qa_edge_scan.mjs` (syntax), `qa_headless.mjs` (headless load/console/fps; `NO_FROMENTRIES=1` emulates Edge 18's missing `Object.fromEntries`).
 
+> **Open sky is the current build (Nov 27 2026).** There is no land, water, terrain, island, runway or ground crash. A soft sky floor catches a dive; a slow arrival can settle so you can charge. Checks below that need cows, a shoreline, water landings onto a sea, herds, walking on terrain, or a sea horizon describe the pre-open-sky world or plans that assumed it. They are not current behavior. Dated result tables are kept as they were recorded.
+
 ## Every build
 | # | Check | Path | How | Pass criteria |
 |---|---|---|---|---|
@@ -38,8 +40,8 @@ QA is read-only on src/, out/ and the package folder. QA never runs `pack-legacy
 
 **Other planned:**
 - Vehicles: plane/blimp/glider/seaplane cycle (covered), plus every new vehicle mesh and flight model on Path B.
-- Seaplane water landing: gentle → float/bob/taxi, hard → crash (covered in test.mjs round 4); add a WebGL1 visual check of floats on the water.
-- Roadster/scooter: drive on the ground, then boost/takeoff; collisions; HUD shows correct units; respawn rules.
+- Seaplane on the sky floor: a gentle arrival floats, bobs and taxis; a hard arrival bounces onto the floats and does not crash (test.mjs round 4, `seaplane_hard_water_hit_bounces_no_crash` and `seaplane_sky_floor_floats`). The old "hard water hit is a crash" check is not current. There is no water mesh to screenshot.
+- Roadster/scooter: rest on the sky floor, then boost with the air jets. There is no ground to drive across and `treeHit` returns nothing. HUD units and respawn rules still apply.
 - Charging stations: all 5 (+ Lagoon Dock) charge rates and upgrades; the renamed **Ridge Skycharger** label (BUG-005).
 - Bitcoin coins: count/total (59 → new total?), saved ids, blimp-only rule.
 - Weather + music crossfades: flight ↔ cabin and weather transitions; check for gapless MP3 loop clicks on EdgeHTML (on console).

@@ -1,6 +1,8 @@
 # SKYCHARGE: new vehicles plan (draft for Frog's review)
 Director, Oct 18 2026. Nothing here ships until Frog OKs the plan, and every build goes through QA before the Xbox.
 
+> **World assumption superseded (Nov 27 2026).** The playable world is open sky. There is no land, no islands and no runways. The vehicle ideas below are still the design intent. Steps that add a longer runway, island airstrips, an airport island, a launch-pad island, or a view down onto islands describe the old world. They are not current behavior.
+
 ## Order
 1. 1.0.8.5 Saucer (already planned)
 2. 1.0.9 On Foot, then 1.0.9.1 Home (current work)

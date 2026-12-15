@@ -1,6 +1,8 @@
 # SKYCHARGE cinematic narrated gameplay (DRIFTHOME lane)
 Director brief · Oct 28 2026 · Gate HELD until Frog OKs the preview · Do not upload
 
+> **Not the current game.** This brief is locked to build 1.0.8.2, which still had an island, herds, water and soft landings on the ground. The live game is open sky: no land, no water, no herds. The beats below are that older cut, not a description of the current build.
+
 ## Build path (locked)
 **1.0.8.2 only** — last QA GO. Packaged msix:
 `/workspace/games/xbox-sideload/skycharge/dist/SKYCHARGE_Backup_EdgeHTML_x64_1.0.8.2.msix`

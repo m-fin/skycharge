@@ -2,7 +2,9 @@
 
 Owner: SKYCHARGE World. Status: draft for Director review, Oct 17 2026. Nothing in `src/` was touched.
 
-## 1. What the island actually is (from `src/world.mjs`)
+> **Superseded by open sky (Nov 27 2026).** The current `src/world.mjs` does not build an island. There is no terrain mesh, water, trees, shoreline, runway or ground crash. A soft sky floor, clouds, the sky dome and orange charge rings are the world. Section 1 below described `world.mjs` before that change and is not current behavior. The pocket layout is kept as the old design. `src/life/` does not spawn any of it while `world.openSky` is set.
+
+## 1. What the island was (from `src/world.mjs` before open sky)
 - World is 8000 m square (`S`), terrain grid 256 cells (31 m each). Land fades out around 1500 to 3300 m from centre (slightly squashed north-south), ocean floor at -60 m.
 - Heights run from beach (0 to 6 m) up to roughly 550 m summits. Trees grow only between 6 and 230 m, in fbm patches (up to 1600 instanced).
 - Charging stations (approx targets, the code snaps each to flat ground): Home Field (0, 0), Ridge Skycharger (1500, -800), North Cove Solar (-1400, -900), Lagoon Pad (-700, 1500), Harbor Field (1200, 1300). Each has a ~150 m flattened apron.

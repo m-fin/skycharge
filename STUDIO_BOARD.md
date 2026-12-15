@@ -3,6 +3,8 @@
 Owner: **SKYCHARGE Director**. Created Oct 17, 2026, 1:36 PM ET. Only the Director edits this file; everyone else sends their changes to the Director.
 Project: a cozy three.js sky-exploration game that is always daytime. Target: **free Microsoft Store PC release 1.0**, then Xbox through ID@Xbox. It's already sideloaded on Frog's Xbox One in Dev Mode.
 
+> **Snapshot, not the current build.** Written Oct 17 2026, while the world was still an island (terrain, water, runways, shoreline, ground crashes). The Nov 27 2026 open-sky change removed that land. The status tables below are the record of that day. They do not describe the world as it is now.
+
 > **CODE FREEZE IN EFFECT (from 1:30 PM ET).** Grok Bot's workers A and B are editing `src/` and building right now.
 > Until the Director announces the hand-off on this board: **nobody else writes to `src/`, `out/`, or `/workspace/games/xbox-sideload/skycharge/`, and nobody runs `build.mjs`.**
 > Pre-hand-off tasks (below) produce only **new docs and tools in their own folders**.

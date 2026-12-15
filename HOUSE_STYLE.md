@@ -1,6 +1,8 @@
 # SKYCHARGE: Frog's House & Hangar Interior Style (for 1.0.9, design only)
 Owner: SKYCHARGE Look. Follows STYLE_GUIDE.md. Walk feel, collisions and transitions: see WALK_FEEL.md (Flow). WebGL1 + three.js r162, procedural only, no real brands or logos.
 
+> **Not the current world.** The cottage, cow field, runway and sea view below are the old island plot. The current game has no land, no runway and no sea. This file is the 1.0.9 interior design, not a description of what you see when you play.
+
 ## Mood
 A small, warm, lived-in cabin by the hangar: afternoon sun through big windows, wood, soft fabric, a few orange touches. It should feel like "home base" you want to walk back to.
 

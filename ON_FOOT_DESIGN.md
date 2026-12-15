@@ -1,6 +1,8 @@
 # SKYCHARGE 1.0.9: On Foot, Hangar and Home (design doc)
 
 Status: design only. src/ ownership is live since the 1.0.7.0 + 1.0.8.0 hand-off (Oct 17, 2:14 PM ET); 1.0.9 work starts after the 1.0.8.1 sky build. Owner of this doc: Director.
+
+> **Not current behavior.** This design assumes solid ground, water you cannot walk in, runways and a cottage by a hangar. The current world is open sky: no land, no water and no ground crashes. "What exists today" was checked Oct 17 2026, before that change. The walk and home ideas below are design intent, not the game as it ships.
 Targets: WebGL1 + three.js r162 APIs only, EdgeHTML-safe (no inline scripts, MP3/WAV), no real brands, procedural assets only.
 
 ## Player fantasy

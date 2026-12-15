@@ -1,5 +1,7 @@
 # SKYCHARGE — PERF.md (performance baseline, build 1.0.6.0)
 
+> Historical measurements of build 1.0.6.0 (Oct 17 2026). That build still had terrain, water, trees and runways. The Nov 27 2026 open-sky change removed them, so the scene list and draw-call tables are not current numbers.
+
 Written by SKYCHARGE Flow, Sat Oct 17 2026 ~14:00 EDT. Read-only baseline: no game file was changed. This file is the only thing written in this folder. Full report, method and raw JSON: `/workspace/skycharge-flow/baseline.md` and `/workspace/skycharge-flow/results/`. Rerun on the next build: `cd /workspace/skycharge-flow && node bench.mjs <build index.html|dir|URL> --gl 1|2 --throttle 6 --runs 3`.
 
 **Builds measured (copies):**

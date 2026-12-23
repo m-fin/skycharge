@@ -7,7 +7,7 @@ The playable world is open sky. There is no island, no terrain mesh, no water an
 ## Run it
 - **Easiest:** open `out/PlaneGame_play.html` by double-clicking it. It's one self-contained file that runs from `file://` with no server and no internet. Use Chrome or Edge. Plug in or pair the Xbox controller, then press any button so the browser detects it. `npm install` once, then `npm run build` (or `node build.mjs`) writes that file. `NO_MUSIC=1 node build.mjs` skips the music.
 - **From source:** ES modules need http, so start a server with `python3 -m http.server 8765` in this folder and open `http://127.0.0.1:8765/index.html`.
-- **URL options:** `?seed=N` changes cloud and thermal placement. It does not build an island. `&manual=1` turns off the render loop so `window.pg` can drive it. `&w=1280&h=720` sets a fixed canvas size. `&hud=0` hides the HUD. `&weather=clear|cloudy|rain|fog` starts on that mood. `&view=chase` starts in chase view (cockpit is the default).
+- **URL options:** `?seed=N` changes cloud and thermal placement. It does not build an island. `&manual=1` turns off the render loop so `window.pg` can drive it. `&w=1280&h=720` sets a fixed canvas size. `&hud=0` hides the HUD (hard override: U cannot restore it). `&weather=clear|cloudy|rain|fog` starts on that mood. `&view=chase` starts in chase view (cockpit is the default).
 
 ## How to play
 Take off from Home Field. Fly through open sky. Keep an eye on the battery. The orange ⚡ beams mark the 5 charge rings: Home Field, Ridge Skycharger, North Cove Solar, Lagoon Pad and Harbor Field. The names are the old station names. Each ring is a floating disc, an orange ring and a lightning bolt, with a black pylon and a tall beam. There is no runway. The top-center arrow and the minimap point to the nearest one. The minimap is pale sky with a few cloud specks, not a land map.
@@ -39,7 +39,11 @@ Sky beacons (small rings in the air) stand where the lighthouse and the wind tur
 | **Start the mission offered on this pad** | **B (1)** | **Enter** |
 | Pause menu | Menu (9) | P |
 | Pause menu: move / select / back / adjust volume | D-pad ↑↓ (12/13) / A / B / D-pad ←→ (14/15) | ↑↓ / Enter / Esc / ←→ (mouse clicks work too) |
+| Toggle HUD (flight instruments) | — | U |
+| Mute / unmute audio | — | M |
 | Controls panel | View (8) | ? or H (Esc closes) |
+
+Pause → Settings also has **HUD: On/Off** (show / hide flight instruments, same as U) next to Sound, Volume and Vario.
 
 A message appears when a controller connects or disconnects. Throttle is a setting: RT and LT raise and lower it, and it stays where you leave it. Tip: Ctrl+W closes a browser tab, so use Space to brake.
 
@@ -51,7 +55,7 @@ A message appears when a controller connects or disconnects. Throttle is a setti
   3. **Island Sightseeing** (blimp, Lagoon Pad, +100): the name is unchanged. The pause menu sends you past sky beacons and still calls them "wind turbine 1, the lighthouse, wind turbine 2", then back to Lagoon Pad. Those targets are rings in the air, not buildings. No timer, but the best time is kept.
   4. **Eco Flight** (plane, North Cove Solar → Harbor Field, +120): needs 95% to start, allows no charging stops, and you must arrive with at least 70% battery.
 - **Upgrades (pause menu):** Battery pack, 150 🪙 (−25% drain). Fast charger, 120 🪙 (1.75× charging).
-- **Saving:** localStorage key `skycharge.save.v1`, which works from `file://`. It stores the wallet, collected coin ids, completed missions, run counts, best times, last vehicle, upgrades and settings (invert pitch, speed units, sound on/off, volume). It autosaves on every coin, mission result, vehicle switch, upgrade and setting change. **Reset progress** in the pause menu asks for confirmation first ("No, keep" / "Yes, erase everything").
+- **Saving:** localStorage key `skycharge.save.v1`, which works from `file://`. It stores the wallet, collected coin ids, completed missions, run counts, best times, last vehicle, upgrades and settings (invert pitch, speed units, sound on/off, volume, HUD on/off). It autosaves on every coin, mission result, vehicle switch, upgrade and setting change. **Reset progress** in the pause menu asks for confirmation first ("No, keep" / "Yes, erase everything").
 - **Audio:** Sonic Rift's `audio/sfx.js` is bundled into the single-file build. The AudioContext is created on the first key, click or controller button press. Every frame the game calls `setVehicle`, `setThrottle`, `setSpeed`, `setCharging(on, battery)`, `setCabin` and `setPaused`. It calls `coin()`, `missionComplete()`, `crash()` and `lowBattery()` on those events, and autoCues handles the chill, switch and full-charge sounds. The HUD **VSI** row shows climb and sink: vertical speed smoothed over about 0.5 s and scaled so +5 m/s reads as full. `syncAudio()` passes that same smoothed value to `setLift` only while the glider is airborne. `setOnWater(hullOnWater())` runs every frame and is true while the seaplane is settled on the sky floor. There is no water mesh. The plane does not set it. `applyAudioSettings()` calls `setVario(on)` from the saved **Vario tone** setting (pause menu, default on). `setVehicle` receives the current vehicle, including glider, seaplane, roadster and scooter.
 
 ## Music

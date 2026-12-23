@@ -288,7 +288,45 @@ try {
     r8m.weather_music_mix_levels = { pass: near(m.rain.wx.flight, Math.pow(10, -2.5 / 20)) && near(m.rain.rain, Math.pow(10, -4 / 20)) && m.rain.fog === 0 && near(m.fog.fog, Math.pow(10, -5 / 20)) && m.fog.rain === 0 && m.rain.wx.lp < 4000 && m.rain.wx.wet > 0.1 && m.rain.wx.vol < 1, m };
     r8m.weather_music_clear_is_full_theme = { pass: near(m.clear.wx.flight, 1) && m.clear.rain === 0 && m.clear.fog === 0 && m.clear.wx.lp > 15000 && m.clear.wx.wet === 0 && m.clear.wx.vol === 1, clear: m.clear };
     await p4.close(); }
-  Object.assign(r, r2.out, r3, r4, r5, r6, r7, r8, r8m);
+  // ---- round 9: keyboard HUD (U) / mute (M) toggles, Pause -> Settings HUD, ?hud=0 hard override
+  await page.reload(); await page.waitForFunction(() => window.pg && window.pg.ready);
+  const r9 = await page.evaluate(() => {
+    const out = {}, ok = (k, c, d = {}) => (out[k] = { pass: !!c, ...d });
+    const tapKey = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); pg.frame(); };
+    const saved = () => JSON.parse(localStorage.getItem('skycharge.save.v1') || '{}');
+    pg.resetProgress();
+    ok('hud_default_on', pg.progress.settings.hud !== false && !document.body.classList.contains('nohud'), { hud: pg.progress.settings.hud });
+    // old saves without settings.hud stay HUD-on
+    localStorage.setItem('skycharge.save.v1', JSON.stringify({ v: 1, coins: 0, collected: [], completed: {}, best: {}, runs: {}, lastVehicle: 'plane', settings: { invertPitch: false, units: 'kmh', muted: false, volume: 0.8, vario: true, view: 'cockpit' }, upgrades: { battery: false, charger: false } }));
+    pg.reload(); ok('old_save_defaults_hud_on', pg.progress.settings.hud !== false && !document.body.classList.contains('nohud'), { hud: pg.progress.settings.hud });
+    tapKey('KeyU');
+    const hid = document.body.classList.contains('nohud'), hudSaved = saved().settings && saved().settings.hud;
+    tapKey('KeyU');
+    ok('u_toggles_hud_and_persists', hid && hudSaved === false && !document.body.classList.contains('nohud') && pg.progress.settings.hud !== false && saved().settings.hud !== false, { hid, hudSaved, restored: pg.progress.settings.hud, savedHud: saved().settings && saved().settings.hud });
+    tapKey('KeyM');
+    const mutedOn = pg.progress.settings.muted === true && saved().settings && saved().settings.muted === true && (!pg.audio || pg.audio.isMuted());
+    tapKey('KeyM');
+    ok('m_toggles_mute_and_persists', mutedOn && pg.progress.settings.muted === false && saved().settings.muted === false && (!pg.audio || !pg.audio.isMuted()), { mutedOn, muted: pg.progress.settings.muted, savedMuted: saved().settings && saved().settings.muted });
+    pg.menuOpen(); const items = pg.menuItems();
+    ok('pause_settings_exposes_hud', items.some((x) => String(x).startsWith('HUD:')), { items: items.filter((x) => /HUD:|Sound:|Volume:|Vario/.test(String(x))) });
+    const selLabel = () => document.querySelector('#menulist .sel div').textContent;
+    let g = 0; while (!selLabel().startsWith('HUD:') && g++ < 40) pg.press('menuDown');
+    const hudBefore = pg.progress.settings.hud !== false; pg.press('enter');
+    ok('pause_hud_toggle_updates_state', selLabel().startsWith('HUD:') && (pg.progress.settings.hud !== false) !== hudBefore && document.body.classList.contains('nohud') === (pg.progress.settings.hud === false) && saved().settings.hud === pg.progress.settings.hud, { label: selLabel(), hud: pg.progress.settings.hud, nohud: document.body.classList.contains('nohud') });
+    pg.press('enter'); pg.press('pause');
+    return out;
+  });
+  { const pHud = await browser.newPage(); const eHud = []; pHud.on('pageerror', (e) => eHud.push(e.message));
+    await pHud.evaluateOnNewDocument(fs.readFileSync('test_audio_mock.js', 'utf8'));
+    await pHud.goto('file://' + GAME + '?manual=1&w=320&h=180&hud=0'); await pHud.waitForFunction(() => window.pg && window.pg.ready);
+    const locked = await pHud.evaluate(() => {
+      const tapKey = (code) => { dispatchEvent(new KeyboardEvent('keydown', { code })); dispatchEvent(new KeyboardEvent('keyup', { code })); pg.frame(); };
+      const before = document.body.classList.contains('nohud'); tapKey('KeyU');
+      return { before, afterU: document.body.classList.contains('nohud'), hud: pg.progress.settings.hud };
+    });
+    r9.hud0_keeps_nohud = { pass: locked.before && locked.afterU && !eHud.length, locked, eHud };
+    await pHud.close(); }
+  Object.assign(r, r2.out, r3, r4, r5, r6, r7, r8, r8m, r9);
   console.log(JSON.stringify(r, null, 1)); console.log(errs.length ? 'PAGE ERRORS: ' + errs.join(' | ') : 'no page errors');
   const checks = Object.entries(r).filter(([, v]) => v && typeof v === 'object' && 'pass' in v), failed = checks.filter(([, v]) => !v.pass).map(([k]) => k);
   console.log(`${checks.length - failed.length}/${checks.length} checks passed` + (failed.length ? ' · FAILED: ' + failed.join(', ') : ''));

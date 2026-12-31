@@ -17,7 +17,8 @@ import { achieve, signIn, setPresence, achieved } from './platform.mjs'; // no-o
 
 const q = new URLSearchParams(location.search), seed = +(q.get('seed') || 1), manual = q.get('manual') === '1';
 const FW = +q.get('w') || 0, FH = +q.get('h') || 0, DT = 1 / 60;
-if (q.get('hud') === '0') document.body.classList.add('nohud'); if (manual) document.body.classList.add('manual');
+const hudForcedOff = q.get('hud') === '0'; // stills / headless: hard override, U cannot restore the HUD
+if (hudForcedOff) document.body.classList.add('nohud'); if (manual) document.body.classList.add('manual');
 const $els = {}, $ = (id) => $els[id] || ($els[id] = document.getElementById(id)); // elements are static: look each up once
 
 // ---- renderer / scene
@@ -117,6 +118,7 @@ async function loadLoops() {
   return res;
 }
 function applyAudioSettings() { life.setVolume(P.settings.muted ? 0 : P.settings.volume); if (!audio) return; audio.setMasterVolume(P.settings.volume); audio.mute(P.settings.muted); if (typeof audio.setVario === 'function') audio.setVario(P.settings.vario !== false); }
+function applyHudSetting() { document.body.classList.toggle('nohud', hudForcedOff || P.settings.hud === false); }
 function syncAudio() {
   if (!audio) return; const v = cur(), plane = winged(), hov = hovering(), power = v.battery > 0 && !(plane && v.crashed) && G.vehicle !== 'glider';
   audio.setVehicle(hov ? 'plane' : G.vehicle); // hover vehicles: the electric-motor whine, plus the air-jet hiss below
@@ -145,7 +147,7 @@ const coins = createCoins(world, seed); scene.add(coins.group);
 const missions = createMissions(world); scene.add(missions.group);
 const UPG = { battery: { name: 'Battery pack', sub: '−25% battery drain (more range)', cost: 150 }, charger: { name: 'Fast charger', sub: 'charges 1.75× faster on every pad', cost: 120 } };
 let P = load();
-function applyProgress() { coins.sync(P.collected); MODS.drain = P.upgrades.battery ? 0.75 : 1; MODS.charge = P.upgrades.charger ? 1.75 : 1; applyAudioSettings();
+function applyProgress() { coins.sync(P.collected); MODS.drain = P.upgrades.battery ? 0.75 : 1; MODS.charge = P.upgrades.charger ? 1.75 : 1; applyAudioSettings(); applyHudSetting();
   G.cockpit = q.get('view') ? q.get('view') !== 'chase' : P.settings.view !== 'chase'; document.body.classList.toggle('cockpit', G.cockpit); /* 1.0.8.2: cockpit is the default view */ }
 function persist() { return save(P); }
 let flashT = 0, popT = 0, popTxt = '';
@@ -430,6 +432,7 @@ function buildMenu() {
   I(`Sound: ${P.settings.muted ? 'Muted' : 'On'}`, 'mute / unmute all game audio', () => { P.settings.muted = !P.settings.muted; applyAudioSettings(); persist(); });
   I(`Volume: ${'█'.repeat(Math.round(P.settings.volume * 10))}${'░'.repeat(10 - Math.round(P.settings.volume * 10))} ${Math.round(P.settings.volume * 100)}%`, '◀ ▶ (D-pad / arrows) adjust · A / Enter steps up', () => setVolume(P.settings.volume >= 0.999 ? 0 : P.settings.volume + 0.1), '', (d) => setVolume(P.settings.volume + d * 0.1));
   I(`Vario tone: ${P.settings.vario !== false ? 'On' : 'Off'}`, 'hang glider climb/sink beeps (silent in the other vehicles)', () => { P.settings.vario = P.settings.vario === false; applyAudioSettings(); persist(); });
+  I(`HUD: ${P.settings.hud !== false ? 'On' : 'Off'}`, 'show / hide flight instruments (U)', () => { P.settings.hud = P.settings.hud === false; applyHudSetting(); persist(); });
   I('Reset progress…', 'asks to confirm first', () => setView('confirm'), 'danger');
   return it;
 }
@@ -471,6 +474,12 @@ function handle(a) {
   else if (a === 'vehicle') switchVehicle();
   else if (a === 'respawn') { const st = respawn(G.vehicle); toast(`Respawned at ${st.name}`); }
   else if (a === 'b' || a === 'enter') tryStartMission();
+  else if (a === 'hud') {
+    if (hudForcedOff) toast('HUD locked off (?hud=0)');
+    else { P.settings.hud = P.settings.hud === false; applyHudSetting(); persist(); toast(P.settings.hud === false ? 'HUD hidden — press U to restore' : 'HUD on'); }
+  } else if (a === 'mute') {
+    P.settings.muted = !P.settings.muted; applyAudioSettings(); persist(); toast(P.settings.muted ? 'Sound muted — press M to unmute' : 'Sound on');
+  }
 }
 let acc = 0;
 function frame(dt, inp) {
@@ -484,7 +493,7 @@ function frame(dt, inp) {
 }
 const merged = () => { const i = input.poll(); if (G.hold) Object.assign(i, G.hold); if (P.settings.invertPitch && winged()) i.pitch = -i.pitch; return i; };
 
-applyProgress(); respawn('plane', world.stations[0]); G.blimp.pos.set(world.stations[0].padX, world.stations[0].h + 30, world.stations[0].padZ);
+applyProgress(); applyHudSetting(); respawn('plane', world.stations[0]); G.blimp.pos.set(world.stations[0].padX, world.stations[0].h + 30, world.stations[0].padZ);
 spawnGlider(); spawnSeaplane(); // park the other vehicles at their homes
 if (P.lastVehicle === 'blimp') respawn('blimp', world.stations[0]); else if (P.lastVehicle === 'glider' || P.lastVehicle === 'seaplane') respawn(P.lastVehicle);
 const anyProgress = P.coins || P.collected.length || Object.keys(P.completed).length;

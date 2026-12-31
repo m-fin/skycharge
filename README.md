@@ -16,7 +16,7 @@ python3 -m http.server 8765
 # then open http://127.0.0.1:8765/index.html in Chrome or Edge
 ```
 
-Plug in or pair an Xbox controller and press any button so the browser detects it, or use the keyboard (press `?` or `H` for the controls panel).
+Plug in or pair an Xbox controller and press any button so the browser detects it, or use the keyboard (press `?` or `H` for the controls panel). `U` toggles the HUD, `M` mutes or unmutes audio, and Pause → Settings has a **HUD** On/Off option.
 
 ### Single-file build
 `npm install` once, then `npm run build` (or `node build.mjs`) bundles everything with the esbuild from `node_modules` (or set `ESBUILD` to another binary) into `out/PlaneGame_play.html`, one self-contained file that runs from `file://`. `NO_MUSIC=1 node build.mjs` skips the music.

@@ -4,12 +4,12 @@ const BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU:
 const dz = (v) => Math.abs(v) < DEADZONE ? 0 : Math.sign(v) * (Math.abs(v) - DEADZONE) / (1 - DEADZONE);
 function stick(x, y) { const m = Math.hypot(x, y); if (m < DEADZONE) return [0, 0]; const k = Math.min(1, (m - DEADZONE) / (1 - DEADZONE)) / m; return [x * k, y * k]; }
 
-const CTRL_GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyC', 'KeyV', 'KeyB', 'KeyR', 'KeyP', 'KeyH']);
+const CTRL_GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyC', 'KeyV', 'KeyB', 'KeyR', 'KeyP', 'KeyH', 'KeyU', 'KeyM']);
 
 export function createInput({ toast, onActivate = () => {} }) {
   const keys = new Set(), queued = [], prev = []; let padKey = null;
   addEventListener('pointerdown', () => onActivate());
-  const KEYACT = { KeyC: 'chill', KeyV: 'vehicle', KeyB: 'view', KeyR: 'respawn', KeyP: 'pause', Slash: 'panel', KeyH: 'panel', Escape: 'close', Enter: 'enter', NumpadEnter: 'enter', ArrowUp: 'menuUp', ArrowDown: 'menuDown', ArrowLeft: 'menuLeft', ArrowRight: 'menuRight' };
+  const KEYACT = { KeyC: 'chill', KeyV: 'vehicle', KeyB: 'view', KeyR: 'respawn', KeyP: 'pause', KeyU: 'hud', KeyM: 'mute', Slash: 'panel', KeyH: 'panel', Escape: 'close', Enter: 'enter', NumpadEnter: 'enter', ArrowUp: 'menuUp', ArrowDown: 'menuDown', ArrowLeft: 'menuLeft', ArrowRight: 'menuRight' };
   addEventListener('keydown', (e) => {
     onActivate();
     if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
